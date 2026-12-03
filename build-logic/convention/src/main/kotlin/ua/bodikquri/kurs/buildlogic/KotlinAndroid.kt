@@ -5,6 +5,7 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
+import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
 
 internal object KursSdk {
@@ -13,7 +14,9 @@ internal object KursSdk {
     /** Compose 1.13+ needs the 37.1 minor SDK (Android 17 QPR). */
     const val COMPILE_MINOR = 1
     const val TARGET = 37
-    const val MIN = 24
+
+    /** 26 gives java.time without core library desugaring. */
+    const val MIN = 26
 }
 
 internal val Project.libs: VersionCatalog
@@ -43,5 +46,14 @@ internal fun Project.configureKotlinAndroid(commonExtension: CommonExtension) {
             sourceCompatibility = JavaVersion.VERSION_17
             targetCompatibility = JavaVersion.VERSION_17
         }
+    }
+}
+
+/** JUnit 4 + coroutines-test + Turbine for every module's unit tests. */
+internal fun Project.addUnitTestDependencies() {
+    dependencies {
+        add("testImplementation", libs.findLibrary("junit").get())
+        add("testImplementation", libs.findLibrary("kotlinx-coroutines-test").get())
+        add("testImplementation", libs.findLibrary("turbine").get())
     }
 }

@@ -23,6 +23,8 @@ dependencies {
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.compose.gradlePlugin)
+    compileOnly(libs.ksp.gradlePlugin)
+    compileOnly(libs.room.gradlePlugin)
 }
 
 gradlePlugin {
@@ -38,6 +40,18 @@ gradlePlugin {
         register("androidCompose") {
             id = libs.plugins.kurs.android.compose.get().pluginId
             implementationClass = "AndroidComposeConventionPlugin"
+        }
+        register("androidRoom") {
+            id = libs.plugins.kurs.android.room.get().pluginId
+            implementationClass = "AndroidRoomConventionPlugin"
+        }
+        register("hilt") {
+            id = libs.plugins.kurs.hilt.get().pluginId
+            implementationClass = "HiltConventionPlugin"
+        }
+        register("jvmLibrary") {
+            id = libs.plugins.kurs.jvm.library.get().pluginId
+            implementationClass = "JvmLibraryConventionPlugin"
         }
     }
 }
