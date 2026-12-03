@@ -1,14 +1,20 @@
 # CI for Kurs.
 #
 # - Every push to main and every PR: ./gradlew build test (compile, lint, unit tests).
-# - Tags v* (e.g. v1.2.0): additionally a signed release AAB as a build artifact.
+# - Tags v* (e.g. v1.2.0): additionally a signed release AAB + APK as build
+#   artifacts, and the APK is sent to testers via Firebase App Distribution.
 #
 # Repository secrets (Settings > Secrets and variables > Actions):
-#   GOOGLE_SERVICES_JSON_BASE64  app/google-services.json, base64-encoded
-#   KEYSTORE_BASE64              release keystore (.jks), base64-encoded
-#   KEYSTORE_PASSWORD            keystore password
-#   KEY_ALIAS                    key alias inside the keystore
-#   KEY_PASSWORD                 key password
+#   GOOGLE_SERVICES_JSON_BASE64      app/google-services.json, base64-encoded
+#   KEYSTORE_BASE64                  release keystore (.jks), base64-encoded
+#   KEYSTORE_PASSWORD                keystore password
+#   KEY_ALIAS                        key alias inside the keystore
+#   KEY_PASSWORD                     key password
+#   FIREBASE_SERVICE_ACCOUNT_BASE64  service account key (JSON) with the
+#                                    "Firebase App Distribution Admin" role, base64-encoded
+#
+# Repository variables (optional):
+#   FIREBASE_TESTER_GROUPS           comma-separated group aliases, default "testers"
 #
 # Nothing secret is ever written into the repository; files are created in the
 # runner's workspace/temp dir and disappear with the runner.
@@ -99,7 +105,7 @@ jobs:
           retention-days: 7
 
   release:
-    name: Signed release bundle
+    name: Signed release + App Distribution
     if: startsWith(github.ref, 'refs/tags/v')
     needs: build
     runs-on: ubuntu-latest
@@ -107,6 +113,9 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Full history and tags, to build release notes since the previous tag.
+          fetch-depth: 0
 
       - uses: actions/setup-java@v4
         with:
@@ -131,7 +140,7 @@ jobs:
           # Outside the workspace, so it can't be picked up by any upload step.
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
 
-      - name: Build signed release bundle
+      - name: Build signed release bundle and APK
         env:
           KURS_KEYSTORE_PATH: ${{ runner.temp }}/release.jks
           KURS_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -145,11 +154,52 @@ jobs:
           KURS_VERSION_NAME: ${{ github.ref_name }}
         run: |
           export KURS_VERSION_NAME="${KURS_VERSION_NAME#v}"
-          ./gradlew :app:bundleRelease --stacktrace
+          # AAB for Google Play, APK for App Distribution (AAB there would
+          # require linking the Firebase project to Play).
+          ./gradlew :app:bundleRelease :app:assembleRelease --stacktrace
 
-      - name: Upload release bundle
+      - name: Upload release artifacts
         uses: actions/upload-artifact@v4
         with:
           name: kurs-${{ github.ref_name }}
-          path: app/build/outputs/bundle/release/*.aab
+          path: |
+            app/build/outputs/bundle/release/*.aab
+            app/build/outputs/apk/release/*.apk
           retention-days: 30
+
+      - name: Write release notes
+        run: |
+          # Commit subjects since the previous v* tag (or the last 20 for the first release).
+          PREVIOUS_TAG=$(git describe --tags --abbrev=0 --match 'v*' "${GITHUB_REF_NAME}^" 2>/dev/null || true)
+          {
+            echo "Kurs ${GITHUB_REF_NAME#v}"
+            echo
+            if [ -n "$PREVIOUS_TAG" ]; then
+              git log --no-merges --pretty='- %s' "${PREVIOUS_TAG}..${GITHUB_REF_NAME}"
+            else
+              git log --no-merges --pretty='- %s' -n 20 "${GITHUB_REF_NAME}"
+            fi
+          } > "$RUNNER_TEMP/release-notes.txt"
+          cat "$RUNNER_TEMP/release-notes.txt"
+
+      - name: Distribute APK to testers
+        env:
+          FIREBASE_SERVICE_ACCOUNT_BASE64: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_BASE64 }}
+          TESTER_GROUPS: ${{ vars.FIREBASE_TESTER_GROUPS || 'testers' }}
+        run: |
+          test -n "$FIREBASE_SERVICE_ACCOUNT_BASE64" || { echo "::error::FIREBASE_SERVICE_ACCOUNT_BASE64 is missing"; exit 1; }
+          echo "$FIREBASE_SERVICE_ACCOUNT_BASE64" | base64 --decode > "$RUNNER_TEMP/firebase-sa.json"
+          # Firebase CLI authenticates with this standard Google credentials variable.
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-sa.json"
+
+          # The Firebase App ID is in google-services.json already; no extra secret.
+          FIREBASE_APP_ID=$(jq -r '.client[]
+            | select(.client_info.android_client_info.package_name == "ua.bodikquri.kurs")
+            | .client_info.mobilesdk_app_id' app/google-services.json)
+          test -n "$FIREBASE_APP_ID" || { echo "::error::No ua.bodikquri.kurs client in google-services.json"; exit 1; }
+
+          npx --yes firebase-tools@latest appdistribution:distribute \
+            app/build/outputs/apk/release/app-release.apk \
+            --app "$FIREBASE_APP_ID" \
+            --groups "$TESTER_GROUPS" \
+            --release-notes-file "$RUNNER_TEMP/release-notes.txt"

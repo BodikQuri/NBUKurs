@@ -31,6 +31,8 @@ Coroutines/Flow. Gradle Kotlin DSL, version catalog, convention plugins in :buil
 - Signing config and versionCode come from environment variables (see .github/workflows/android.yml):
   KURS_KEYSTORE_PATH, KURS_KEYSTORE_PASSWORD, KURS_KEY_ALIAS, KURS_KEY_PASSWORD,
   KURS_VERSION_CODE, KURS_VERSION_NAME. Unset locally -> unsigned release, versionCode 1.
-- CI: build + lint + unit tests on every push/PR; a signed AAB on tags v*.
-  Secrets: GOOGLE_SERVICES_JSON_BASE64, KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
+- CI: build + lint + unit tests on every push/PR. On tags v*: signed AAB + APK, and the
+  APK goes to Firebase App Distribution (groups from the FIREBASE_TESTER_GROUPS variable).
+  Secrets: GOOGLE_SERVICES_JSON_BASE64, KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS,
+  KEY_PASSWORD, FIREBASE_SERVICE_ACCOUNT_BASE64.
 - After each step run `./gradlew build test` and fix errors.
