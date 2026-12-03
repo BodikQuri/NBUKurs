@@ -1,0 +1,10 @@
+<resources>
+    <string name="feature_settings_title">Налаштування</string>
+    <string name="feature_settings_back">Назад</string>
+    <string name="feature_settings_theme">Тема</string>
+    <string name="feature_settings_theme_system">Як у системі</string>
+    <string name="feature_settings_theme_light">Світла</string>
+    <string name="feature_settings_theme_dark">Темна</string>
+    <string name="feature_settings_about">Про застосунок</string>
+    <string name="feature_settings_data_source">Офіційні курси Національного банку України (bank.gov.ua). Курси мають довідковий характер.</string>
+</resources>

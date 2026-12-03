@@ -12,6 +12,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -52,6 +53,7 @@ import java.time.format.FormatStyle
 @Composable
 internal fun RatesRouteScreen(
     onRateClick: (currencyCode: String) -> Unit,
+    onSettingsClick: () -> Unit,
     viewModel: RatesViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -78,6 +80,7 @@ internal fun RatesRouteScreen(
         snackbarHostState = snackbarHostState,
         onRefresh = viewModel::refresh,
         onRateClick = onRateClick,
+        onSettingsClick = onSettingsClick,
         onFavoriteChange = viewModel::setFavorite,
     )
 }
@@ -89,12 +92,25 @@ internal fun RatesScreen(
     snackbarHostState: SnackbarHostState,
     onRefresh: () -> Unit,
     onRateClick: (currencyCode: String) -> Unit,
+    onSettingsClick: () -> Unit,
     onFavoriteChange: (currencyCode: String, favorite: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.feature_rates_title)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.feature_rates_title)) },
+                actions = {
+                    IconButton(onClick = onSettingsClick) {
+                        Icon(
+                            painter = painterResource(KursIcons.Settings),
+                            contentDescription = stringResource(R.string.feature_rates_settings),
+                        )
+                    }
+                },
+            )
+        },
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         when (uiState) {
@@ -269,6 +285,7 @@ private fun RatesScreenSuccessPreview() {
             snackbarHostState = SnackbarHostState(),
             onRefresh = {},
             onRateClick = {},
+            onSettingsClick = {},
             onFavoriteChange = { _, _ -> },
         )
     }
@@ -283,6 +300,7 @@ private fun RatesScreenEmptyPreview() {
             snackbarHostState = SnackbarHostState(),
             onRefresh = {},
             onRateClick = {},
+            onSettingsClick = {},
             onFavoriteChange = { _, _ -> },
         )
     }

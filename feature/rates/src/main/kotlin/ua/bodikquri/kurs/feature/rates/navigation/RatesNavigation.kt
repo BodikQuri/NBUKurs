@@ -13,8 +13,11 @@ data object RatesRoute
  * @param onRateClick called with the currency code; the app decides where to go,
  * so this feature doesn't depend on the details feature.
  */
-fun NavGraphBuilder.ratesScreen(onRateClick: (currencyCode: String) -> Unit) {
+fun NavGraphBuilder.ratesScreen(
+    onRateClick: (currencyCode: String) -> Unit,
+    onSettingsClick: () -> Unit,
+) {
     composable<RatesRoute> {
-        RatesRouteScreen(onRateClick = onRateClick)
+        RatesRouteScreen(onRateClick = onRateClick, onSettingsClick = onSettingsClick)
     }
 }

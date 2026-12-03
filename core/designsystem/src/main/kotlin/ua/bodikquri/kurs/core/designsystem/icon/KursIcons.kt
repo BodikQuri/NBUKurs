@@ -10,6 +10,7 @@ import ua.bodikquri.kurs.core.designsystem.R
 object KursIcons {
     /** Auto-mirrored for RTL layouts. */
     @DrawableRes val ArrowBack: Int = R.drawable.ic_arrow_back
+    @DrawableRes val Settings: Int = R.drawable.ic_settings
     @DrawableRes val Star: Int = R.drawable.ic_star
     @DrawableRes val StarOutline: Int = R.drawable.ic_star_outline
 }

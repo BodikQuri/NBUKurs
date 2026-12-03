@@ -3,6 +3,7 @@ import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import ua.bodikquri.kurs.buildlogic.KursSdk
+import ua.bodikquri.kurs.buildlogic.addUnitTestDependencies
 import ua.bodikquri.kurs.buildlogic.configureKotlinAndroid
 
 class AndroidApplicationConventionPlugin : Plugin<Project> {
@@ -18,6 +19,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     }
                 }
             }
+            addUnitTestDependencies()
         }
     }
 }

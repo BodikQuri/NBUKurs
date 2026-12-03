@@ -27,10 +27,10 @@ dependencies {
     implementation(projects.core.designsystem)
     implementation(projects.feature.details)
     implementation(projects.feature.rates)
+    implementation(projects.feature.settings)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
-
-    testImplementation(libs.junit)
 }
