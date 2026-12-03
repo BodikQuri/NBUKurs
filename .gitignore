@@ -1,0 +1,31 @@
+# Gradle
+.gradle/
+build/
+.kotlin/
+
+# Local config (SDK path, secrets)
+local.properties
+*.env
+
+# Android Studio / IntelliJ
+*.iml
+.idea/*
+!.idea/codeStyles/
+!.idea/inspectionProfiles/
+.externalNativeBuild/
+.cxx/
+captures/
+
+# Firebase & secrets — never commit
+google-services.json
+*.jks
+*.keystore
+*service-account*.json
+keystore.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
