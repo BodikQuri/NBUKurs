@@ -1,0 +1,11 @@
+<resources>
+    <string name="feature_rates_title">Курси НБУ</string>
+    <string name="feature_rates_date">Курс на %1$s</string>
+    <string name="feature_rates_section_favorites">Обрані</string>
+    <string name="feature_rates_section_all">Усі валюти</string>
+    <string name="feature_rates_rate_uah">%1$s ₴</string>
+    <string name="feature_rates_add_favorite">Додати %1$s в обрані</string>
+    <string name="feature_rates_remove_favorite">Прибрати %1$s з обраних</string>
+    <string name="feature_rates_empty">Курсів поки немає. Перевірте інтернет і потягніть вниз, щоб оновити.</string>
+    <string name="feature_rates_refresh_error">Не вдалося оновити курси. Показано збережені дані.</string>
+</resources>

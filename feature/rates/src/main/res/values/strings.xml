@@ -1,0 +1,11 @@
+<resources>
+    <string name="feature_rates_title">NBU exchange rates</string>
+    <string name="feature_rates_date">Rates for %1$s</string>
+    <string name="feature_rates_section_favorites">Favorites</string>
+    <string name="feature_rates_section_all">All currencies</string>
+    <string name="feature_rates_rate_uah">%1$s ₴</string>
+    <string name="feature_rates_add_favorite">Add %1$s to favorites</string>
+    <string name="feature_rates_remove_favorite">Remove %1$s from favorites</string>
+    <string name="feature_rates_empty">No rates yet. Check your internet connection and pull down to refresh.</string>
+    <string name="feature_rates_refresh_error">Couldn\'t update rates. Showing saved data.</string>
+</resources>
