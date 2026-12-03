@@ -41,6 +41,10 @@ gradlePlugin {
             id = libs.plugins.kurs.android.compose.get().pluginId
             implementationClass = "AndroidComposeConventionPlugin"
         }
+        register("androidFeature") {
+            id = libs.plugins.kurs.android.feature.get().pluginId
+            implementationClass = "AndroidFeatureConventionPlugin"
+        }
         register("androidRoom") {
             id = libs.plugins.kurs.android.room.get().pluginId
             implementationClass = "AndroidRoomConventionPlugin"
