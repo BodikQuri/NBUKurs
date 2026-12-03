@@ -11,6 +11,8 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import ua.bodikquri.kurs.core.analytics.AnalyticsEvent
+import ua.bodikquri.kurs.core.analytics.TestAnalyticsHelper
 import ua.bodikquri.kurs.core.model.ExchangeRate
 import ua.bodikquri.kurs.feature.rates.domain.GetRatesFeedUseCase
 import ua.bodikquri.kurs.feature.rates.domain.UserExchangeRate
@@ -28,11 +30,13 @@ class RatesViewModelTest {
 
     private val ratesRepository = FakeExchangeRatesRepository()
     private val userDataRepository = FakeUserDataRepository(favorites = setOf("USD"))
+    private val analyticsHelper = TestAnalyticsHelper()
 
     private fun createViewModel() = RatesViewModel(
         getRatesFeed = GetRatesFeedUseCase(ratesRepository, userDataRepository),
         ratesRepository = ratesRepository,
         userDataRepository = userDataRepository,
+        analyticsHelper = analyticsHelper,
     )
 
     /** uiState is WhileSubscribed, so something has to collect it for it to update. */
@@ -132,6 +136,26 @@ class RatesViewModelTest {
         val state = viewModel.uiState.value as RatesUiState.Success
         assertEquals(listOf("EUR"), state.favorites.map { it.rate.currencyCode })
         assertEquals(listOf("USD"), state.others.map { it.rate.currencyCode })
+    }
+
+    @Test
+    fun setFavorite_logsAnalyticsEvent() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.setFavorite("EUR", favorite = true)
+
+        assertEquals(
+            listOf(
+                AnalyticsEvent(
+                    type = "favorite_changed",
+                    extras = listOf(
+                        AnalyticsEvent.Param("currency_code", "EUR"),
+                        AnalyticsEvent.Param("favorite", "true"),
+                    ),
+                ),
+            ),
+            analyticsHelper.events,
+        )
     }
 
     private companion object {

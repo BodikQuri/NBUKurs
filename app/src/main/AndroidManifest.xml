@@ -12,6 +12,17 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Kurs">
+
+        <!--
+            All screens are Compose destinations inside one Activity, so automatic
+            screen reporting would only log "MainActivity" and duplicate the manual
+            screen_view events sent from the NavController (see KursApp).
+            https://firebase.google.com/docs/analytics/screenviews
+        -->
+        <meta-data
+            android:name="google_analytics_automatic_screen_reporting_enabled"
+            android:value="false" />
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

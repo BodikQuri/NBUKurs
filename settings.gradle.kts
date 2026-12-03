@@ -28,6 +28,7 @@ rootProject.name = "NBUKurs"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":app")
+include(":core:analytics")
 include(":core:data")
 include(":core:database")
 include(":core:datastore")

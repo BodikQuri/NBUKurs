@@ -13,14 +13,19 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
+import ua.bodikquri.kurs.core.analytics.AnalyticsHelper
 import ua.bodikquri.kurs.core.designsystem.theme.KursTheme
 import ua.bodikquri.kurs.core.model.ThemeConfig
 import ua.bodikquri.kurs.ui.KursApp
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     private val viewModel: MainActivityViewModel by viewModels()
+
+    @Inject
+    lateinit var analyticsHelper: AnalyticsHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -41,7 +46,7 @@ class MainActivity : ComponentActivity() {
             }
 
             KursTheme(darkTheme = darkTheme) {
-                KursApp()
+                KursApp(analyticsHelper = analyticsHelper)
             }
         }
     }

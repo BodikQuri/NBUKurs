@@ -13,6 +13,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import ua.bodikquri.kurs.core.analytics.AnalyticsEvent
+import ua.bodikquri.kurs.core.analytics.TestAnalyticsHelper
 import ua.bodikquri.kurs.core.model.ExchangeRate
 import ua.bodikquri.kurs.feature.details.domain.HistoryPeriod
 import ua.bodikquri.kurs.feature.details.domain.RateHistoryUseCase
@@ -30,10 +32,12 @@ class DetailsViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val repository = FakeExchangeRatesRepository()
+    private val analyticsHelper = TestAnalyticsHelper()
 
     private fun createViewModel() = DetailsViewModel(
         savedStateHandle = SavedStateHandle(mapOf(DetailsViewModel.CURRENCY_CODE_KEY to "USD")),
         rateHistory = RateHistoryUseCase(repository, FIXED_CLOCK),
+        analyticsHelper = analyticsHelper,
     )
 
     private fun TestScope.collectState(viewModel: DetailsViewModel) {
@@ -123,6 +127,26 @@ class DetailsViewModelTest {
         viewModel.selectPeriod(HistoryPeriod.MONTH)
 
         assertEquals(1, repository.historyRequests.size)
+        assertEquals(emptyList<AnalyticsEvent>(), analyticsHelper.events)
+    }
+
+    @Test
+    fun selectPeriod_logsAnalyticsEvent() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.selectPeriod(HistoryPeriod.QUARTER)
+
+        assertTrue(
+            analyticsHelper.hasLogged(
+                AnalyticsEvent(
+                    type = "history_period_selected",
+                    extras = listOf(
+                        AnalyticsEvent.Param("currency_code", "USD"),
+                        AnalyticsEvent.Param("period", "quarter"),
+                    ),
+                ),
+            ),
+        )
     }
 
     @Test

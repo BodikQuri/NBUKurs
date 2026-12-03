@@ -21,6 +21,8 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
 
             dependencies {
+                // Features see only the AnalyticsHelper interface (and TestAnalyticsHelper in tests).
+                add("implementation", project(":core:analytics"))
                 add("implementation", project(":core:data"))
                 add("implementation", project(":core:designsystem"))
 

@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.kurs.android.application)
     alias(libs.plugins.kurs.android.compose)
     alias(libs.plugins.kurs.hilt)
+    // Reads app/google-services.json (not in git; CI writes it from a secret).
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -23,6 +25,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.core.analytics)
     implementation(projects.core.data)
     implementation(projects.core.designsystem)
     implementation(projects.feature.details)

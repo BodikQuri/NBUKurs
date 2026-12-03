@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import ua.bodikquri.kurs.core.analytics.AnalyticsEvent
+import ua.bodikquri.kurs.core.analytics.AnalyticsHelper
 import ua.bodikquri.kurs.feature.details.domain.HistoryPeriod
 import ua.bodikquri.kurs.feature.details.domain.RateHistoryUseCase
 import ua.bodikquri.kurs.feature.details.navigation.DetailsRoute
@@ -28,6 +30,7 @@ import javax.inject.Inject
 class DetailsViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val rateHistory: RateHistoryUseCase,
+    private val analyticsHelper: AnalyticsHelper,
 ) : ViewModel() {
 
     /**
@@ -90,6 +93,15 @@ class DetailsViewModel @Inject constructor(
         if (period.value == newPeriod) return
         period.value = newPeriod
         refresh()
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                type = AnalyticsEvent.Types.HISTORY_PERIOD_SELECTED,
+                extras = listOf(
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.CURRENCY_CODE, currencyCode),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.PERIOD, newPeriod.name.lowercase()),
+                ),
+            ),
+        )
     }
 
     /** Refreshes the selected period, cancelling a refresh of a previously selected one. */

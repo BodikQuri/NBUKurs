@@ -5,6 +5,8 @@ ksp = "2.3.15"
 hilt = "2.61"
 room = "2.8.5"
 composeBom = "2026.12.00"
+firebaseBom = "35.2.0"
+googleServices = "4.6.0"
 
 androidxActivity = "1.13.0"
 androidxCore = "1.19.1"
@@ -40,6 +42,10 @@ androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+
+# Firebase (versions come from the BOM; no -ktx artifacts, they are deprecated)
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 
 # Room
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
@@ -84,6 +90,7 @@ compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 room = { id = "androidx.room", version.ref = "room" }
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 
 # Convention plugins defined in :build-logic
 kurs-android-application = { id = "kurs.android.application", version = "unspecified" }

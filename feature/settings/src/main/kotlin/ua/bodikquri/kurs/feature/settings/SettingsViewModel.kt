@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import ua.bodikquri.kurs.core.analytics.AnalyticsEvent
+import ua.bodikquri.kurs.core.analytics.AnalyticsHelper
 import ua.bodikquri.kurs.core.data.repository.UserDataRepository
 import ua.bodikquri.kurs.core.model.ThemeConfig
 import javax.inject.Inject
@@ -20,6 +22,7 @@ sealed interface SettingsUiState {
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val userDataRepository: UserDataRepository,
+    private val analyticsHelper: AnalyticsHelper,
 ) : ViewModel() {
 
     val uiState: StateFlow<SettingsUiState> = userDataRepository.userData
@@ -34,5 +37,13 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch {
             userDataRepository.setThemeConfig(themeConfig)
         }
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                type = AnalyticsEvent.Types.THEME_CHANGED,
+                extras = listOf(
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.THEME, themeConfig.name.lowercase()),
+                ),
+            ),
+        )
     }
 }

@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import ua.bodikquri.kurs.core.analytics.AnalyticsEvent
+import ua.bodikquri.kurs.core.analytics.AnalyticsHelper
 import ua.bodikquri.kurs.core.data.repository.ExchangeRatesRepository
 import ua.bodikquri.kurs.core.data.repository.UserDataRepository
 import ua.bodikquri.kurs.feature.rates.domain.GetRatesFeedUseCase
@@ -23,6 +25,7 @@ class RatesViewModel @Inject constructor(
     getRatesFeed: GetRatesFeedUseCase,
     private val ratesRepository: ExchangeRatesRepository,
     private val userDataRepository: UserDataRepository,
+    private val analyticsHelper: AnalyticsHelper,
 ) : ViewModel() {
 
     private val isRefreshing = MutableStateFlow(false)
@@ -75,5 +78,14 @@ class RatesViewModel @Inject constructor(
         viewModelScope.launch {
             userDataRepository.setCurrencyFavorite(currencyCode, favorite)
         }
+        analyticsHelper.logEvent(
+            AnalyticsEvent(
+                type = AnalyticsEvent.Types.FAVORITE_CHANGED,
+                extras = listOf(
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.CURRENCY_CODE, currencyCode),
+                    AnalyticsEvent.Param(AnalyticsEvent.ParamKeys.FAVORITE, favorite.toString()),
+                ),
+            ),
+        )
     }
 }

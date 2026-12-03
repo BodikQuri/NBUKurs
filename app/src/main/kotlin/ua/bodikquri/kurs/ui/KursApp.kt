@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import ua.bodikquri.kurs.core.analytics.AnalyticsHelper
 import ua.bodikquri.kurs.feature.details.navigation.detailsScreen
 import ua.bodikquri.kurs.feature.details.navigation.navigateToDetails
 import ua.bodikquri.kurs.feature.rates.navigation.RatesRoute
@@ -16,7 +17,10 @@ import ua.bodikquri.kurs.feature.settings.navigation.settingsScreen
  * navigation between them is wired here.
  */
 @Composable
-fun KursApp(modifier: Modifier = Modifier) {
+fun KursApp(
+    analyticsHelper: AnalyticsHelper,
+    modifier: Modifier = Modifier,
+) {
     val navController = rememberNavController()
     val navigateBack: () -> Unit = { navController.popBackStack() }
 
@@ -32,4 +36,6 @@ fun KursApp(modifier: Modifier = Modifier) {
         detailsScreen(onBack = navigateBack)
         settingsScreen(onBack = navigateBack)
     }
+
+    TrackScreenViews(navController, analyticsHelper)
 }
