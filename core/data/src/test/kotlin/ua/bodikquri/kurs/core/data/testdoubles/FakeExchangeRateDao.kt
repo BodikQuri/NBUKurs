@@ -22,6 +22,14 @@ class FakeExchangeRateDao : ExchangeRateDao {
         all.filter { it.date == date }.sortedBy { it.currencyCode }
     }
 
+    override fun observeRateHistory(
+        currencyCode: String,
+        from: LocalDate,
+        to: LocalDate,
+    ): Flow<List<ExchangeRateEntity>> = rows.map { all ->
+        all.filter { it.currencyCode == currencyCode && it.date in from..to }.sortedBy { it.date }
+    }
+
     override suspend fun upsertRates(rates: List<ExchangeRateEntity>) {
         rows.update { current ->
             val newKeys = rates.map { it.currencyCode to it.date }.toSet()

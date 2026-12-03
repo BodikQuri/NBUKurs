@@ -9,15 +9,31 @@ class FakeRatesNetworkDataSource : RatesNetworkDataSource {
     /** What the next [getRates] call returns. */
     var response: List<NetworkExchangeRate> = emptyList()
 
-    /** If set, [getRates] throws it instead of returning [response]. */
+    /** What the next [getRateHistory] call returns. */
+    var historyResponse: List<NetworkExchangeRate> = emptyList()
+
+    /** If set, every call throws it. */
     var error: Throwable? = null
 
     /** Dates passed to [getRates], in call order. */
     val requestedDates = mutableListOf<LocalDate?>()
 
+    /** Arguments passed to [getRateHistory], in call order. */
+    val requestedHistory = mutableListOf<Triple<String, LocalDate, LocalDate>>()
+
     override suspend fun getRates(date: LocalDate?): List<NetworkExchangeRate> {
         requestedDates += date
         error?.let { throw it }
         return response
+    }
+
+    override suspend fun getRateHistory(
+        currencyCode: String,
+        from: LocalDate,
+        to: LocalDate,
+    ): List<NetworkExchangeRate> {
+        requestedHistory += Triple(currencyCode, from, to)
+        error?.let { throw it }
+        return historyResponse
     }
 }

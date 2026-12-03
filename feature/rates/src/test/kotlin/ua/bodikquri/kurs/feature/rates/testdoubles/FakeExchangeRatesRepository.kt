@@ -34,6 +34,15 @@ class FakeExchangeRatesRepository : ExchangeRatesRepository {
     override fun observeRates(date: LocalDate): Flow<List<ExchangeRate>> =
         latest.map { rates -> rates.filter { it.date == date } }
 
+    override fun observeRateHistory(
+        currencyCode: String,
+        from: LocalDate,
+        to: LocalDate,
+    ): Flow<List<ExchangeRate>> =
+        latest.map { rates -> rates.filter { it.currencyCode == currencyCode && it.date in from..to } }
+
+    override suspend fun refreshRateHistory(currencyCode: String, from: LocalDate, to: LocalDate) = Unit
+
     override suspend fun refresh(date: LocalDate?) {
         refreshCount++
         refreshGate?.await()

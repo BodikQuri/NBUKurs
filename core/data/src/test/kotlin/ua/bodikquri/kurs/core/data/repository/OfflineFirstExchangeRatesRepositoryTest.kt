@@ -99,6 +99,45 @@ class OfflineFirstExchangeRatesRepositoryTest {
         assertEquals(41.5, subject.observeLatestRates().first().single().rate, 0.0)
     }
 
+    @Test
+    fun refreshRateHistory_requestsRangeAndFillsHistory() = runTest {
+        network.historyResponse = listOf(usd("02.12.2026", 41.0), usd("03.12.2026", 41.5))
+
+        subject.refreshRateHistory("USD", DEC_2, DEC_3)
+
+        assertEquals(listOf(Triple("USD", DEC_2, DEC_3)), network.requestedHistory)
+        assertEquals(
+            listOf(41.0, 41.5),
+            subject.observeRateHistory("USD", DEC_2, DEC_3).first().map { it.rate },
+        )
+    }
+
+    @Test
+    fun observeRateHistory_onlyRequestedCurrencyAndRange_oldestFirst() = runTest {
+        network.response = listOf(usd("03.12.2026", 41.5), eur("03.12.2026", 45.1))
+        subject.refresh(DEC_3)
+        network.response = listOf(usd("01.12.2026", 40.9))
+        subject.refresh(LocalDate.of(2026, 12, 1))
+        network.historyResponse = listOf(usd("02.12.2026", 41.0))
+        subject.refreshRateHistory("USD", DEC_2, DEC_2)
+
+        val history = subject.observeRateHistory("USD", DEC_2, DEC_3).first()
+
+        assertEquals(listOf(DEC_2, DEC_3), history.map { it.date })
+        assertEquals(setOf("USD"), history.map { it.currencyCode }.toSet())
+    }
+
+    @Test
+    fun historyRefresh_alsoUpdatesLatestRatesOfThatDay() = runTest {
+        network.response = listOf(usd("03.12.2026", 41.5))
+        subject.refresh()
+        network.historyResponse = listOf(usd("03.12.2026", 41.6))
+
+        subject.refreshRateHistory("USD", DEC_3, DEC_3)
+
+        assertEquals(41.6, subject.observeLatestRates().first().single().rate, 0.0)
+    }
+
     private companion object {
         val DEC_2: LocalDate = LocalDate.of(2026, 12, 2)
         val DEC_3: LocalDate = LocalDate.of(2026, 12, 3)

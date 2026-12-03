@@ -73,7 +73,45 @@ class RetrofitRatesNetworkDataSourceTest {
         assertEquals(true, "json" in url.queryParameterNames)
     }
 
+    @Test
+    fun getRateHistory_sendsRangeAndLowercaseCode() = runTest {
+        server.enqueue(MockResponse().setBody("[]"))
+
+        dataSource.getRateHistory("USD", LocalDate.of(2026, 11, 25), LocalDate.of(2026, 12, 3))
+
+        val url = server.takeRequest().requestUrl!!
+        assertEquals("/NBU_Exchange/exchange_site", url.encodedPath)
+        assertEquals("usd", url.queryParameter("valcode"))
+        assertEquals("20261125", url.queryParameter("start"))
+        assertEquals("20261203", url.queryParameter("end"))
+        assertEquals("asc", url.queryParameter("order"))
+        assertEquals(true, "json" in url.queryParameterNames)
+    }
+
+    @Test
+    fun getRateHistory_usesRatePerUnit() = runTest {
+        server.enqueue(MockResponse().setBody(HISTORY_RESPONSE))
+
+        val rates = dataSource.getRateHistory("JPY", LocalDate.of(2026, 12, 2), LocalDate.of(2026, 12, 3))
+
+        assertEquals(
+            listOf(
+                NetworkExchangeRate(392, "Єна", 0.29, "JPY", "02.12.2026"),
+                NetworkExchangeRate(392, "Єна", 0.291, "JPY", "03.12.2026"),
+            ),
+            rates,
+        )
+    }
+
     private companion object {
+        // History response: `rate` is for `units` (10 here); `rate_per_unit` is what we store.
+        const val HISTORY_RESPONSE = """
+            [
+              {"exchangedate":"02.12.2026","r030":392,"cc":"JPY","txt":"Єна","enname":"Yen","rate":2.9,"units":10,"rate_per_unit":0.29,"group":"2","calcdate":"01.12.2026","special":"N"},
+              {"exchangedate":"03.12.2026","r030":392,"cc":"JPY","txt":"Єна","enname":"Yen","rate":2.91,"units":10,"rate_per_unit":0.291,"group":"2","calcdate":"02.12.2026","special":"N"}
+            ]
+        """
+
         // Trimmed real response shape; "special" is an unknown field that must be ignored.
         const val SAMPLE_RESPONSE = """
             [

@@ -22,9 +22,22 @@ internal class OfflineFirstExchangeRatesRepository @Inject constructor(
     override fun observeRates(date: LocalDate): Flow<List<ExchangeRate>> =
         dao.observeRates(date).map { it.map(ExchangeRateEntity::asExternalModel) }
 
+    override fun observeRateHistory(
+        currencyCode: String,
+        from: LocalDate,
+        to: LocalDate,
+    ): Flow<List<ExchangeRate>> =
+        dao.observeRateHistory(currencyCode, from, to).map { it.map(ExchangeRateEntity::asExternalModel) }
+
     // Room and Retrofit suspend functions are main-safe, so no withContext(IO) needed.
     override suspend fun refresh(date: LocalDate?) {
         val rates = network.getRates(date).map { it.asEntity() }
+        dao.upsertRates(rates)
+    }
+
+    override suspend fun refreshRateHistory(currencyCode: String, from: LocalDate, to: LocalDate) {
+        // Same table as the daily rates: history and the main list share one cache.
+        val rates = network.getRateHistory(currencyCode, from, to).map { it.asEntity() }
         dao.upsertRates(rates)
     }
 }
