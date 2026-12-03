@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Курс</string>
+    <string name="placeholder_rates_coming">Тут з\'являться курси валют</string>
+</resources>

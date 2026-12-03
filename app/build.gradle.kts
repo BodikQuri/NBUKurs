@@ -1,12 +1,13 @@
 plugins {
     alias(libs.plugins.kurs.android.application)
+    alias(libs.plugins.kurs.android.compose)
 }
 
 android {
-    namespace = "com.example.nbukurs"
+    namespace = "ua.bodikquri.kurs"
 
     defaultConfig {
-        applicationId = "com.example.nbukurs"
+        applicationId = "ua.bodikquri.kurs"
         versionCode = 1
         versionName = "1.0"
     }
@@ -18,20 +19,13 @@ android {
             }
         }
     }
-    buildFeatures {
-        viewBinding = true
-    }
 }
 
 dependencies {
-    implementation(libs.androidx.activity.ktx)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.androidx.constraintlayout)
+    implementation(projects.core.designsystem)
+
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.navigation.fragment.ktx)
-    implementation(libs.androidx.navigation.ui.ktx)
-    implementation(libs.material)
+    implementation(libs.androidx.activity.compose)
+
     testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
 }

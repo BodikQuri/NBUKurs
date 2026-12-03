@@ -1,9 +1,7 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.NBUKurs" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
-    </style>
-
-    <style name="Theme.NBUKurs" parent="Base.Theme.NBUKurs" />
+<resources>
+    <!--
+        Window theme only (background shown before Compose draws, no action bar).
+        All in-app styling lives in KursTheme (:core:designsystem).
+    -->
+    <style name="Theme.Kurs" parent="android:Theme.Material.Light.NoActionBar" />
 </resources>

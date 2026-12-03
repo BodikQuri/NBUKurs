@@ -9,6 +9,9 @@ import org.gradle.kotlin.dsl.getByType
 
 internal object KursSdk {
     const val COMPILE = 37
+
+    /** Compose 1.13+ needs the 37.1 minor SDK (Android 17 QPR). */
+    const val COMPILE_MINOR = 1
     const val TARGET = 37
     const val MIN = 24
 }
@@ -26,7 +29,9 @@ internal val Project.libs: VersionCatalog
 internal fun Project.configureKotlinAndroid(commonExtension: CommonExtension) {
     commonExtension.apply {
         compileSdk {
-            version = release(KursSdk.COMPILE)
+            version = release(KursSdk.COMPILE) {
+                minorApiLevel = KursSdk.COMPILE_MINOR
+            }
         }
         defaultConfig.apply {
             minSdk {
