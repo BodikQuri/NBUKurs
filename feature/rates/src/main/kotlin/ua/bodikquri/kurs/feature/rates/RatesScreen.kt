@@ -1,5 +1,6 @@
 package ua.bodikquri.kurs.feature.rates
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,6 +51,7 @@ import java.time.format.FormatStyle
 /** Stateful entry point: connects [RatesViewModel] to the stateless [RatesScreen]. */
 @Composable
 internal fun RatesRouteScreen(
+    onRateClick: (currencyCode: String) -> Unit,
     viewModel: RatesViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -75,6 +77,7 @@ internal fun RatesRouteScreen(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
         onRefresh = viewModel::refresh,
+        onRateClick = onRateClick,
         onFavoriteChange = viewModel::setFavorite,
     )
 }
@@ -85,6 +88,7 @@ internal fun RatesScreen(
     uiState: RatesUiState,
     snackbarHostState: SnackbarHostState,
     onRefresh: () -> Unit,
+    onRateClick: (currencyCode: String) -> Unit,
     onFavoriteChange: (currencyCode: String, favorite: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -134,7 +138,7 @@ internal fun RatesScreen(
                 onRefresh = onRefresh,
                 modifier = Modifier.padding(innerPadding),
             ) {
-                RatesList(uiState, onFavoriteChange)
+                RatesList(uiState, onRateClick, onFavoriteChange)
             }
         }
     }
@@ -143,6 +147,7 @@ internal fun RatesScreen(
 @Composable
 private fun RatesList(
     state: RatesUiState.Success,
+    onRateClick: (currencyCode: String) -> Unit,
     onFavoriteChange: (currencyCode: String, favorite: Boolean) -> Unit,
 ) {
     val dateFormatter = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG) }
@@ -157,15 +162,16 @@ private fun RatesList(
             )
         }
         if (state.favorites.isNotEmpty()) {
-            section(R.string.feature_rates_section_favorites, state.favorites, onFavoriteChange)
+            section(R.string.feature_rates_section_favorites, state.favorites, onRateClick, onFavoriteChange)
         }
-        section(R.string.feature_rates_section_all, state.others, onFavoriteChange)
+        section(R.string.feature_rates_section_all, state.others, onRateClick, onFavoriteChange)
     }
 }
 
 private fun LazyListScope.section(
     titleRes: Int,
     rates: List<UserExchangeRate>,
+    onRateClick: (currencyCode: String) -> Unit,
     onFavoriteChange: (currencyCode: String, favorite: Boolean) -> Unit,
 ) {
     item(key = "header_$titleRes") {
@@ -178,7 +184,13 @@ private fun LazyListScope.section(
     }
     // Keyed by currency, so moving a rate between sections animates instead of rebinding.
     items(rates, key = { it.rate.currencyCode }) { item ->
-        RateItem(item, onFavoriteChange, modifier = Modifier.animateItem())
+        RateItem(
+            item = item,
+            onFavoriteChange = onFavoriteChange,
+            modifier = Modifier
+                .animateItem()
+                .clickable { onRateClick(item.rate.currencyCode) },
+        )
         HorizontalDivider()
     }
 }
@@ -256,6 +268,7 @@ private fun RatesScreenSuccessPreview() {
             ),
             snackbarHostState = SnackbarHostState(),
             onRefresh = {},
+            onRateClick = {},
             onFavoriteChange = { _, _ -> },
         )
     }
@@ -269,6 +282,7 @@ private fun RatesScreenEmptyPreview() {
             uiState = RatesUiState.Empty(isRefreshing = false),
             snackbarHostState = SnackbarHostState(),
             onRefresh = {},
+            onRateClick = {},
             onFavoriteChange = { _, _ -> },
         )
     }

@@ -9,8 +9,12 @@ import ua.bodikquri.kurs.feature.rates.RatesRouteScreen
 @Serializable
 data object RatesRoute
 
-fun NavGraphBuilder.ratesScreen() {
+/**
+ * @param onRateClick called with the currency code; the app decides where to go,
+ * so this feature doesn't depend on the details feature.
+ */
+fun NavGraphBuilder.ratesScreen(onRateClick: (currencyCode: String) -> Unit) {
     composable<RatesRoute> {
-        RatesRouteScreen()
+        RatesRouteScreen(onRateClick = onRateClick)
     }
 }

@@ -8,6 +8,8 @@ import ua.bodikquri.kurs.core.designsystem.R
  * (large, no longer bundled with Material 3) material-icons artifacts.
  */
 object KursIcons {
+    /** Auto-mirrored for RTL layouts. */
+    @DrawableRes val ArrowBack: Int = R.drawable.ic_arrow_back
     @DrawableRes val Star: Int = R.drawable.ic_star
     @DrawableRes val StarOutline: Int = R.drawable.ic_star_outline
 }

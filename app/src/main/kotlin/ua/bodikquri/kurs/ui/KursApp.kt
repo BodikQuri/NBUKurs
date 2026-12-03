@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
+import ua.bodikquri.kurs.feature.details.navigation.detailsScreen
+import ua.bodikquri.kurs.feature.details.navigation.navigateToDetails
 import ua.bodikquri.kurs.feature.rates.navigation.RatesRoute
 import ua.bodikquri.kurs.feature.rates.navigation.ratesScreen
 
@@ -20,6 +22,7 @@ fun KursApp(modifier: Modifier = Modifier) {
         startDestination = RatesRoute,
         modifier = modifier,
     ) {
-        ratesScreen()
+        ratesScreen(onRateClick = navController::navigateToDetails)
+        detailsScreen(onBack = { navController.popBackStack() })
     }
 }

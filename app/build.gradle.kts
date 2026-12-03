@@ -25,6 +25,7 @@ android {
 dependencies {
     implementation(projects.core.data)
     implementation(projects.core.designsystem)
+    implementation(projects.feature.details)
     implementation(projects.feature.rates)
 
     implementation(libs.androidx.core.ktx)

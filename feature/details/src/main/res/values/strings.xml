@@ -1,0 +1,14 @@
+<resources>
+    <string name="feature_details_back">Back</string>
+    <string name="feature_details_period_week">Week</string>
+    <string name="feature_details_period_month">Month</string>
+    <string name="feature_details_period_quarter">3 months</string>
+    <string name="feature_details_rate_uah">%1$s ₴</string>
+    <string name="feature_details_rate_date">as of %1$s</string>
+    <string name="feature_details_change">%1$s ₴ (%2$s%%) over the period</string>
+    <string name="feature_details_min">Min: %1$s ₴</string>
+    <string name="feature_details_max">Max: %1$s ₴</string>
+    <string name="feature_details_chart_description">Rate chart from %1$s to %2$s. Lowest %3$s, highest %4$s hryvnias.</string>
+    <string name="feature_details_empty">No history for this period yet. Check your internet connection and pull down to refresh.</string>
+    <string name="feature_details_refresh_error">Couldn\'t load rate history. Showing saved data.</string>
+</resources>

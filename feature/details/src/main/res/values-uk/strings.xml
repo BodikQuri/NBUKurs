@@ -1,0 +1,14 @@
+<resources>
+    <string name="feature_details_back">Назад</string>
+    <string name="feature_details_period_week">Тиждень</string>
+    <string name="feature_details_period_month">Місяць</string>
+    <string name="feature_details_period_quarter">3 місяці</string>
+    <string name="feature_details_rate_uah">%1$s ₴</string>
+    <string name="feature_details_rate_date">станом на %1$s</string>
+    <string name="feature_details_change">%1$s ₴ (%2$s%%) за період</string>
+    <string name="feature_details_min">Мін.: %1$s ₴</string>
+    <string name="feature_details_max">Макс.: %1$s ₴</string>
+    <string name="feature_details_chart_description">Графік курсу з %1$s по %2$s. Найнижчий %3$s, найвищий %4$s гривень.</string>
+    <string name="feature_details_empty">Історії за цей період поки немає. Перевірте інтернет і потягніть вниз, щоб оновити.</string>
+    <string name="feature_details_refresh_error">Не вдалося завантажити історію курсу. Показано збережені дані.</string>
+</resources>
