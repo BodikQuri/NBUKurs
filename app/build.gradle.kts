@@ -6,17 +6,37 @@ plugins {
     alias(libs.plugins.google.services)
 }
 
+// Release signing and versioning come from the environment (CI secrets), never
+// from files in git. Locally none of these are set: release builds are unsigned
+// and keep the default version, which is fine for development.
+// See .github/workflows/android.yml.
+fun env(name: String) = providers.environmentVariable(name)
+
+val releaseKeystorePath = env("KURS_KEYSTORE_PATH")
+
 android {
     namespace = "ua.bodikquri.kurs"
 
     defaultConfig {
         applicationId = "ua.bodikquri.kurs"
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = env("KURS_VERSION_CODE").map(String::toInt).getOrElse(1)
+        versionName = env("KURS_VERSION_NAME").getOrElse("1.0")
+    }
+
+    signingConfigs {
+        if (releaseKeystorePath.isPresent) {
+            create("release") {
+                storeFile = file(releaseKeystorePath.get())
+                storePassword = env("KURS_KEYSTORE_PASSWORD").get()
+                keyAlias = env("KURS_KEY_ALIAS").get()
+                keyPassword = env("KURS_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
             optimization {
                 enable = false
             }

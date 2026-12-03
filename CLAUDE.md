@@ -28,5 +28,9 @@ Coroutines/Flow. Gradle Kotlin DSL, version catalog, convention plugins in :buil
 - Never commit google-services.json, keystores or service account keys.
 - The google-services plugin needs app/google-services.json to build; locally it's
   a git-ignored file, in CI it must be written from a secret before Gradle runs.
-- Signing config and versionCode come from environment variables (see .github/workflows/android.yml).
+- Signing config and versionCode come from environment variables (see .github/workflows/android.yml):
+  KURS_KEYSTORE_PATH, KURS_KEYSTORE_PASSWORD, KURS_KEY_ALIAS, KURS_KEY_PASSWORD,
+  KURS_VERSION_CODE, KURS_VERSION_NAME. Unset locally -> unsigned release, versionCode 1.
+- CI: build + lint + unit tests on every push/PR; a signed AAB on tags v*.
+  Secrets: GOOGLE_SERVICES_JSON_BASE64, KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD.
 - After each step run `./gradlew build test` and fix errors.
