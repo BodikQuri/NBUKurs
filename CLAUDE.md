@@ -23,6 +23,7 @@ Coroutines/Flow. Gradle Kotlin DSL, version catalog, convention plugins in :buil
 - Feature modules depend only on the AnalyticsHelper interface from :core:analytics.
 - Firebase implementation lives in :core:analytics; tests use TestAnalyticsHelper.
 - Screen views are logged manually on NavController destination changes.
+- Analytics collection is disabled in debug builds (app/src/debug/AndroidManifest.xml).
 
 ## CI/CD
 - Never commit google-services.json, keystores or service account keys.

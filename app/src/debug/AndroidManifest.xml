@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <!--
+            Debug builds must not pollute production analytics. Events are still
+            passed to AnalyticsHelper (and can be checked in tests), but the Firebase
+            SDK does not send them. To test events in DebugView, temporarily set this
+            to true and run: adb shell setprop debug.firebase.analytics.app ua.bodikquri.kurs
+            https://firebase.google.com/docs/analytics/configure-data-collection
+        -->
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+    </application>
+
+</manifest>
