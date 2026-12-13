@@ -1,0 +1,4 @@
+<resources>
+    <string name="feature_todo_loading">Завантажуємо список справ…</string>
+    <string name="feature_todo_failed">Не вдалося запустити список справ</string>
+</resources>

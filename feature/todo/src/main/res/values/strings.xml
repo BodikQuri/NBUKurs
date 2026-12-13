@@ -1,0 +1,4 @@
+<resources>
+    <string name="feature_todo_loading">Loading todo list…</string>
+    <string name="feature_todo_failed">Couldn\'t start the todo list</string>
+</resources>
