@@ -18,6 +18,7 @@ Android-застосунок, який показує офіційні курс�
 - **Фонове оновлення** курсів раз на кілька годин.
 - **Тема** — системна, світла або темна; Material You (динамічні кольори) на Android 12+.
 - **Локалізація** — українська та англійська.
+- **Список справ на Flutter** — окремий екран, вбудований у нативний застосунок (add-to-app).
 
 ## Технології
 
@@ -34,6 +35,7 @@ Android-застосунок, який показує офіційні курс�
 | Тести | JUnit 4, kotlinx-coroutines-test, Turbine, MockWebServer, фейки замість моків |
 | Збірка | Gradle Kotlin DSL, version catalog, convention plugins (`build-logic`), AGP 9 |
 | CI/CD | GitHub Actions, Firebase App Distribution |
+| Flutter (add-to-app) | Flutter-модуль як AAR, FlutterFragment у Compose; всередині Riverpod + Drift |
 
 ## Архітектура
 
@@ -57,6 +59,7 @@ UI (Compose) → ViewModel → UseCase → Repository → Room / DataStore
 :feature:rates        список курсів і обрані валюти
 :feature:details      графік і історія курсу
 :feature:settings     налаштування теми
+:feature:todo         хост для Flutter-екрана списку справ
 :core:data            репозиторії (offline-first), фонова синхронізація
 :core:network         API НБУ
 :core:database        Room
@@ -65,9 +68,27 @@ UI (Compose) → ViewModel → UseCase → Repository → Room / DataStore
 :core:designsystem    тема й іконки
 :core:analytics       інтерфейс аналітики та реалізація на Firebase
 build-logic/          спільні налаштування збірки (convention plugins)
+flutter_todo/         Flutter-модуль: список справ (Riverpod, Drift, власні тести)
 ```
 
 Фічі не залежать одна від одної — переходи між екранами налаштовує модуль `:app`.
+
+### Flutter add-to-app
+
+Екран списку справ написаний на Flutter і вбудований у нативний застосунок:
+
+```
+RatesScreen ──навігація──▶ TodoRoute (:feature:todo)
+                              └─ AndroidFragment<FlutterFragment>
+                                    └─ кешований FlutterEngine → Dart `embeddedMain()`
+```
+
+- Flutter-модуль збирається в AAR (`flutter build aar`) і підключається як звичайна
+  Maven-залежність. Тому версії AGP/Kotlin хоста не залежать від Flutter Gradle plugin.
+- `FlutterEngine` створюється при першому відкритті екрана й лишається в кеші:
+  наступні відкриття миттєві, а стан UI зберігається.
+- «Назад» (жест або стрілка у Flutter-AppBar) спершу закриває Flutter-діалоги,
+  а потім повертає на нативний екран через `OnBackPressedDispatcher`.
 
 ## Що зроблено
 
@@ -77,6 +98,7 @@ build-logic/          спільні налаштування збірки (conv
 - Фонова синхронізація через WorkManager з повторами при помилках.
 - Аналітика переглядів екранів і ключових дій через незалежний від Firebase інтерфейс.
 - Понад 50 unit-тестів для ViewModel, use case, репозиторіїв і мережевого шару.
+- Flutter-екран у нативному застосунку (add-to-app) з окремою точкою входу Dart.
 - CI: збірка, lint і тести на кожен push/PR; на тег `v*` — підписаний реліз
   та розсилка тестувальникам через Firebase App Distribution.
 
@@ -85,14 +107,20 @@ build-logic/          спільні налаштування збірки (conv
 1. Клонуйте репозиторій і відкрийте його в Android Studio.
 2. Додайте власний `app/google-services.json` з Firebase-проєкту, де зареєстровано
    застосунок з package name `ua.bodikquri.kurs`. Файл не зберігається в репозиторії.
-3. Запустіть конфігурацію `app` або виконайте:
+3. Зберіть Flutter-модуль (потрібен Flutter SDK; повторюйте після змін у Dart-коді):
+
+```bash
+(cd flutter_todo && flutter build aar --no-profile)
+```
+
+4. Запустіть конфігурацію `app` або виконайте:
 
 ```bash
 ./gradlew build test   # збірка, lint і unit-тести
 ./gradlew installDebug # встановлення на пристрій або емулятор
 ```
 
-Вимоги: Android Studio з підтримкою AGP 9, Android 8.0 (API 26) і новіше на пристрої.
+Вимоги: Android Studio з підтримкою AGP 9, Flutter 3.47, Android 8.0 (API 26) і новіше на пристрої.
 
 ## Джерело даних
 

@@ -4,13 +4,25 @@
 Kotlin, Jetpack Compose (Material 3), Navigation Compose (type-safe routes),
 Hilt, Retrofit + kotlinx.serialization, Room, DataStore, WorkManager,
 Coroutines/Flow. Gradle Kotlin DSL, version catalog, convention plugins in :build-logic.
+Flutter add-to-app: the todo screen is a Flutter module (flutter_todo/, Riverpod + Drift).
 
 ## Architecture
 - MVVM + Clean Architecture: UI -> ViewModel -> UseCase -> Repository.
 - Offline-first: Room is the single source of truth. Network only writes into Room.
 - ViewModels expose a single `StateFlow<UiState>`; one-off events via Channel.
 - Modules: :app, :core:{model,network,database,datastore,data,designsystem,analytics},
-  :feature:{rates,details,settings}. Features never depend on each other.
+  :feature:{rates,details,settings,todo}. Features never depend on each other.
+
+## Flutter module (flutter_todo/)
+- Copied from the standalone some_testes project; changes here don't affect the original.
+- Consumed as prebuilt AARs (`flutter build aar --no-profile`), not as Gradle source:
+  the host's AGP/Kotlin versions stay independent from Flutter's Gradle plugin.
+  Rebuild the AARs after every Dart change, before running Gradle.
+- :feature:todo is the only module that knows about Flutter. It shows a FlutterFragment
+  (AndroidFragment composable) on one cached FlutterEngine that runs the Dart entry
+  point `embeddedMain` (lib/main.dart). MainActivity is therefore a FragmentActivity.
+- Dart code follows its own README (Clean Architecture, Riverpod, Drift migrations);
+  run `flutter analyze` and `flutter test` in flutter_todo/ after Dart changes.
 
 ## Rules
 - Use stable, current AndroidX APIs only. If unsure an API exists, say so.
@@ -36,4 +48,6 @@ Coroutines/Flow. Gradle Kotlin DSL, version catalog, convention plugins in :buil
   APK goes to Firebase App Distribution (groups from the FIREBASE_TESTER_GROUPS variable).
   Secrets: GOOGLE_SERVICES_JSON_BASE64, KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS,
   KEY_PASSWORD, FIREBASE_SERVICE_ACCOUNT_BASE64.
+- CI installs Flutter (FLUTTER_VERSION in the workflow) and builds the module AARs
+  before Gradle.
 - After each step run `./gradlew build test` and fix errors.
