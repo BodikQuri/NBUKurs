@@ -79,14 +79,18 @@ flutter_todo/         Flutter-модуль: список справ (Riverpod, D
 
 ```
 RatesScreen ──навігація──▶ TodoRoute (:feature:todo)
-                              └─ AndroidFragment<FlutterFragment>
-                                    └─ кешований FlutterEngine → Dart `embeddedMain()`
+                              ├─ AndroidFragment<TodoFlutterFragment>
+                              │     └─ кешований FlutterEngine → Dart `embeddedMain()`
+                              └─ TodoSplash (поверх, до першого кадру Flutter)
 ```
 
 - Flutter-модуль збирається в AAR (`flutter build aar`) і підключається як звичайна
   Maven-залежність. Тому версії AGP/Kotlin хоста не залежать від Flutter Gradle plugin.
-- `FlutterEngine` створюється при першому відкритті екрана й лишається в кеші:
-  наступні відкриття миттєві, а стан UI зберігається.
+- `FlutterEngine` прогрівається при першому відкритті екрана: важка частина (FlutterLoader) — у фоні,
+  а користувач тим часом бачить сплеш. Потім рушій лишається в кеші: наступні
+  відкриття швидкі, а стан UI зберігається.
+- Заміри часу запуску (Kotlin і Dart):
+  `adb logcat -s KursTodoStartup flutter | grep KursTodoStartup`.
 - «Назад» (жест або стрілка у Flutter-AppBar) спершу закриває Flutter-діалоги,
   а потім повертає на нативний екран через `OnBackPressedDispatcher`.
 

@@ -21,6 +21,10 @@ Flutter add-to-app: the todo screen is a Flutter module (flutter_todo/, Riverpod
 - :feature:todo is the only module that knows about Flutter. It shows a FlutterFragment
   (AndroidFragment composable) on one cached FlutterEngine that runs the Dart entry
   point `embeddedMain` (lib/main.dart). MainActivity is therefore a FragmentActivity.
+- TodoViewModel warms the engine up asynchronously (FlutterLoader off the main thread)
+  while TodoSplash covers the screen until Flutter's first frame. TodoFlutterFragment
+  starts the engine synchronously in onAttach, so restore after process death can't
+  crash. Startup timings: logcat tag `KursTodoStartup` (Kotlin and Dart).
 - Dart code follows its own README (Clean Architecture, Riverpod, Drift migrations);
   run `flutter analyze` and `flutter test` in flutter_todo/ after Dart changes.
 
