@@ -1,6 +1,7 @@
 <resources>
     <string name="feature_rates_title">Курси НБУ</string>
     <string name="feature_rates_settings">Налаштування</string>
+    <string name="feature_rates_todo">Список справ</string>
     <string name="feature_rates_date">Курс на %1$s</string>
     <string name="feature_rates_section_favorites">Обрані</string>
     <string name="feature_rates_section_all">Усі валюти</string>

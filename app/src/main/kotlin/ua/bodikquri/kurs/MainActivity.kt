@@ -2,7 +2,6 @@ package ua.bodikquri.kurs
 
 import android.graphics.Color
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -11,6 +10,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import ua.bodikquri.kurs.core.analytics.AnalyticsHelper
@@ -19,8 +19,12 @@ import ua.bodikquri.kurs.core.model.ThemeConfig
 import ua.bodikquri.kurs.ui.KursApp
 import javax.inject.Inject
 
+/**
+ * A FragmentActivity (still a ComponentActivity) because the todo screen hosts
+ * a FlutterFragment via the AndroidFragment composable.
+ */
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     private val viewModel: MainActivityViewModel by viewModels()
 

@@ -53,6 +53,7 @@ import java.time.format.FormatStyle
 @Composable
 internal fun RatesRouteScreen(
     onRateClick: (currencyCode: String) -> Unit,
+    onTodoClick: () -> Unit,
     onSettingsClick: () -> Unit,
     viewModel: RatesViewModel = hiltViewModel(),
 ) {
@@ -80,6 +81,7 @@ internal fun RatesRouteScreen(
         snackbarHostState = snackbarHostState,
         onRefresh = viewModel::refresh,
         onRateClick = onRateClick,
+        onTodoClick = onTodoClick,
         onSettingsClick = onSettingsClick,
         onFavoriteChange = viewModel::setFavorite,
     )
@@ -92,6 +94,7 @@ internal fun RatesScreen(
     snackbarHostState: SnackbarHostState,
     onRefresh: () -> Unit,
     onRateClick: (currencyCode: String) -> Unit,
+    onTodoClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onFavoriteChange: (currencyCode: String, favorite: Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -102,6 +105,12 @@ internal fun RatesScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.feature_rates_title)) },
                 actions = {
+                    IconButton(onClick = onTodoClick) {
+                        Icon(
+                            painter = painterResource(KursIcons.Checklist),
+                            contentDescription = stringResource(R.string.feature_rates_todo),
+                        )
+                    }
                     IconButton(onClick = onSettingsClick) {
                         Icon(
                             painter = painterResource(KursIcons.Settings),
@@ -285,6 +294,7 @@ private fun RatesScreenSuccessPreview() {
             snackbarHostState = SnackbarHostState(),
             onRefresh = {},
             onRateClick = {},
+            onTodoClick = {},
             onSettingsClick = {},
             onFavoriteChange = { _, _ -> },
         )
@@ -300,6 +310,7 @@ private fun RatesScreenEmptyPreview() {
             snackbarHostState = SnackbarHostState(),
             onRefresh = {},
             onRateClick = {},
+            onTodoClick = {},
             onSettingsClick = {},
             onFavoriteChange = { _, _ -> },
         )

@@ -1,6 +1,7 @@
 <resources>
     <string name="feature_rates_title">NBU exchange rates</string>
     <string name="feature_rates_settings">Settings</string>
+    <string name="feature_rates_todo">Todo list</string>
     <string name="feature_rates_date">Rates for %1$s</string>
     <string name="feature_rates_section_favorites">Favorites</string>
     <string name="feature_rates_section_all">All currencies</string>

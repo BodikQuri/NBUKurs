@@ -11,6 +11,8 @@ import ua.bodikquri.kurs.feature.rates.navigation.RatesRoute
 import ua.bodikquri.kurs.feature.rates.navigation.ratesScreen
 import ua.bodikquri.kurs.feature.settings.navigation.navigateToSettings
 import ua.bodikquri.kurs.feature.settings.navigation.settingsScreen
+import ua.bodikquri.kurs.feature.todo.navigation.navigateToTodo
+import ua.bodikquri.kurs.feature.todo.navigation.todoScreen
 
 /**
  * Root composable: the navigation graph. Features don't know about each other;
@@ -31,10 +33,12 @@ fun KursApp(
     ) {
         ratesScreen(
             onRateClick = navController::navigateToDetails,
+            onTodoClick = navController::navigateToTodo,
             onSettingsClick = navController::navigateToSettings,
         )
         detailsScreen(onBack = navigateBack)
         settingsScreen(onBack = navigateBack)
+        todoScreen()
     }
 
     TrackScreenViews(navController, analyticsHelper)

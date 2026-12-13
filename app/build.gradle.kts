@@ -51,9 +51,12 @@ dependencies {
     implementation(projects.feature.details)
     implementation(projects.feature.rates)
     implementation(projects.feature.settings)
+    implementation(projects.feature.todo)
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
+    // MainActivity is a FragmentActivity: :feature:todo hosts a FlutterFragment.
+    implementation(libs.androidx.fragment)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.work.runtime)

@@ -20,6 +20,22 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+
+        // Flutter add-to-app (:feature:todo). The module and its plugins are built
+        // locally by `flutter build aar` (see flutter_todo/); the Flutter engine
+        // itself comes from Google's Flutter artifact storage.
+        maven {
+            url = settingsDir.resolve("flutter_todo/build/host/outputs/repo").toURI()
+            content {
+                includeGroup("ua.bodikquri.kurs.todo")
+                includeGroupByRegex("io\\.flutter\\.plugins.*")
+                includeGroupByRegex("com\\.github\\.dart_lang.*")
+            }
+        }
+        maven {
+            url = uri("https://storage.googleapis.com/download.flutter.io")
+            content { includeGroup("io.flutter") }
+        }
     }
 }
 
@@ -38,3 +54,4 @@ include(":core:network")
 include(":feature:details")
 include(":feature:rates")
 include(":feature:settings")
+include(":feature:todo")

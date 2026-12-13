@@ -15,9 +15,14 @@ data object RatesRoute
  */
 fun NavGraphBuilder.ratesScreen(
     onRateClick: (currencyCode: String) -> Unit,
+    onTodoClick: () -> Unit,
     onSettingsClick: () -> Unit,
 ) {
     composable<RatesRoute> {
-        RatesRouteScreen(onRateClick = onRateClick, onSettingsClick = onSettingsClick)
+        RatesRouteScreen(
+            onRateClick = onRateClick,
+            onTodoClick = onTodoClick,
+            onSettingsClick = onSettingsClick,
+        )
     }
 }
