@@ -6,6 +6,7 @@ import 'app.dart';
 import 'core/providers/app_provider_observer.dart';
 import 'core/providers/host_provider.dart';
 import 'core/providers/shared_preferences_provider.dart';
+import 'core/startup_trace.dart';
 import 'features/todos/presentation/providers/todo_di.dart';
 
 /// Окремий запуск (`flutter run` у цьому модулі).
@@ -20,10 +21,12 @@ Future<void> main() => _run(embedded: false);
 Future<void> embeddedMain() => _run(embedded: true);
 
 Future<void> _run({required bool embedded}) async {
+  startupMark('main-start');
   WidgetsFlutterBinding.ensureInitialized();
 
   // Єдиний `await` для prefs — далі всі провайдери читають їх синхронно.
   final prefs = await SharedPreferences.getInstance();
+  startupMark('prefs-ready');
 
   // 🎯 ФІЧА: власний `ProviderContainer` ДО `runApp`.
   // Це дозволяє виконати асинхронну ініціалізацію (перенос старих даних у Drift)
@@ -40,7 +43,9 @@ Future<void> _run({required bool embedded}) async {
   // а це — окремий, одноразовий перенос даних із SharedPreferences.
   final imported = await container.read(legacyImportProvider.future);
   if (imported > 0) debugPrint('Імпортовано з SharedPreferences: $imported');
+  startupMark('db-ready');
 
+  startupMark('run-app');
   runApp(
     // `UncontrolledProviderScope` = ProviderScope, що використовує ГОТОВИЙ контейнер.
     UncontrolledProviderScope(container: container, child: const App()),
