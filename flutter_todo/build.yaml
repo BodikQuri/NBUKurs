@@ -1,0 +1,12 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # База, для якої `dart run drift_dev make-migrations` знімає схему.
+          databases:
+            app_database: lib/core/database/app_database.dart
+          # Тут лежать JSON-знімки кожної версії схеми (комітяться в git!).
+          schema_dir: drift_schemas/
+          # Сюди генеруються тести міграцій.
+          test_dir: test/drift/
