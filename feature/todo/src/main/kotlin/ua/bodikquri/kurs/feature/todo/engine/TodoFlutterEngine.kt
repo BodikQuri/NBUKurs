@@ -45,6 +45,10 @@ internal object TodoFlutterEngine {
      * creates the engine. Everything after the suspension runs on the main
      * thread again, and [ensureStarted] re-checks the cache, so a concurrent
      * call (or the synchronous path) in between still yields one engine.
+     *
+     * Not everything can leave the main thread: `FlutterEngine(...)` and
+     * `executeDartEntrypoint` must run there. In debug (JIT) the latter took
+     * 0.5–1.2 s on an emulator, so the splash spinner may stall that long.
      */
     @MainThread
     suspend fun warmUp(context: Context) {

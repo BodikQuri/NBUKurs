@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformWhile
 import ua.bodikquri.kurs.feature.todo.engine.TodoEngine
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
@@ -17,10 +17,18 @@ sealed interface TodoUiState {
     /** The Flutter engine is starting; show the splash, no fragment yet. */
     data object Starting : TodoUiState
 
-    /** The engine runs; the splash stays until Flutter has drawn a frame. */
+    /**
+     * The engine runs; the splash stays until Flutter has drawn its first frame.
+     * Once true, it stays true for this screen: a surface destroyed by rotation or
+     * by going to background must not bring the loading splash back.
+     */
     data class Running(val flutterUiDisplayed: Boolean) : TodoUiState
 
-    /** The engine couldn't start; the splash shows an error instead of a spinner. */
+    /**
+     * The engine couldn't start: [TodoEngine.warmUp] threw (in practice, engine
+     * creation or running the Dart entry point). FlutterLoader failures on its own
+     * background thread crash the process before reaching here.
+     */
     data object Failed : TodoUiState
 }
 
@@ -29,8 +37,10 @@ class TodoViewModel @Inject constructor(
     private val engine: TodoEngine,
 ) : ViewModel() {
 
+    // Eagerly: the warm-up starts with the screen and the "first frame shown"
+    // latch lives as long as the ViewModel. WhileSubscribed would restart the
+    // flow after a stay in background and show the splash again.
     val uiState: StateFlow<TodoUiState> = flow {
-        emit(TodoUiState.Starting)
         try {
             engine.warmUp()
         } catch (e: CancellationException) {
@@ -39,10 +49,15 @@ class TodoViewModel @Inject constructor(
             emit(TodoUiState.Failed)
             return@flow
         }
-        emitAll(engine.flutterUiDisplayed().map { TodoUiState.Running(flutterUiDisplayed = it) })
+        emitAll(
+            engine.flutterUiDisplayed().transformWhile { displayed ->
+                emit(TodoUiState.Running(flutterUiDisplayed = displayed))
+                !displayed // stop after the first frame
+            },
+        )
     }.stateIn(
         scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5_000),
+        started = SharingStarted.Eagerly,
         initialValue = TodoUiState.Starting,
     )
 }

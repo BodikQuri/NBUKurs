@@ -57,6 +57,23 @@ class TodoViewModelTest {
     }
 
     @Test
+    fun afterFirstFrame_splashStaysHidden_whenSurfaceGoesAway() = runTest {
+        // Rotation or going to background destroys the surface
+        // (onFlutterUiNoLongerDisplayed); the splash must not flash back.
+        viewModel.uiState.test {
+            assertEquals(TodoUiState.Starting, awaitItem())
+            engine.warmUpGate.complete(Unit)
+            assertEquals(TodoUiState.Running(flutterUiDisplayed = false), awaitItem())
+            engine.displayed.value = true
+            assertEquals(TodoUiState.Running(flutterUiDisplayed = true), awaitItem())
+
+            engine.displayed.value = false
+
+            expectNoEvents()
+        }
+    }
+
+    @Test
     fun warmUpFailure_isFailed() = runTest {
         engine.failure = IllegalStateException("libflutter.so missing")
 
